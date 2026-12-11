@@ -39,11 +39,24 @@ export interface RepeaterStructure {
     numberSets: number
 }
 
+export interface RepeaterStructureSchema {
+    countdown: number
+    pull_duration: number
+    rest_reps_duration: number
+    rest_sets_duration: number
+    number_reps: number
+    number_sets: number
+}
+
 export interface WorkoutSchema {
-    timestamp: string,
-    workout_id: string,
-    workout_type: WorkoutType,
-    workout_arm: WorkoutArm,
+    timestamp: string
+    workout_id: string
+    workout_type: WorkoutType
+    workout_arm: WorkoutArm
+    grip_type: string
+    edge_size: number
+    notes: string
+    repeater_structure: RepeaterStructureSchema
 }
 
 export function generateWorkoutId(prefix: string): string {
@@ -79,7 +92,8 @@ export function playBeep(frequency: number, durationMs: number) {
 }
 
 
-export async function sendNewWorkout(workout_id: string, workout_type: WorkoutType, workoutArm: WorkoutArm) {
+export async function sendNewWorkout(workout_id: string, workout_type: WorkoutType, repeaterStructure: RepeaterStructure, workoutArm: WorkoutArm,
+                                     gripType: string, edgeSize: number, customNotes: string) {
     const timestamp = new Date().toISOString();
     try {
         return await axios.post<WorkoutSchema>(
@@ -89,6 +103,17 @@ export async function sendNewWorkout(workout_id: string, workout_type: WorkoutTy
                 workout_id: workout_id,
                 workout_type: workout_type,
                 workout_arm: workoutArm,
+                grip_type: gripType,
+                edge_size: edgeSize,
+                notes: customNotes,
+                repeater_structure: {
+                    countdown: repeaterStructure.countdown,
+                    number_reps: repeaterStructure.numberReps,
+                    number_sets: repeaterStructure.numberSets,
+                    pull_duration: repeaterStructure.pullDuration,
+                    rest_reps_duration: repeaterStructure.restRepsDuration,
+                    rest_sets_duration: repeaterStructure.restSetsDuration
+                }
             } as WorkoutSchema,
             {
                 headers: {"Content-Type": "application/json"},

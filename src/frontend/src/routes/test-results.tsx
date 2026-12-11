@@ -21,7 +21,7 @@ import {TestResultsCriticalForce, TestResultsPeakForce} from "../components/Test
 export default function TestResults() {
     const { testId } = useParams<{ testId: string }>();
 
-    const [testEntry, setTestEntry] = useState<WorkoutSchema | null>(null);
+    const [workout, setWorkout] = useState<WorkoutSchema | null>(null);
     const [testEvents, setTestEvents] = useState<WorkoutEventSchema[]>([]);
     const [scaleData, setScaleData] = useState<ScaleData | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
@@ -39,7 +39,7 @@ export default function TestResults() {
             axios.get<ScaleData>(`${config.apiEndpoint}/workouts/${testId}/scale-data`),
         ])
             .then(([entryRes, eventsRes, scaleRes]) => {
-                setTestEntry(entryRes.data);
+                setWorkout(entryRes.data);
                 setTestEvents(eventsRes.data);
                 setScaleData(scaleRes.data);
 
@@ -67,7 +67,7 @@ export default function TestResults() {
         );
     }
 
-    if (error || !testEntry) {
+    if (error || !workout) {
         return (
             <PageContainer>
                 <ButtonHome />
@@ -87,10 +87,13 @@ export default function TestResults() {
                 <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-2">
                     <div className="mb-4">
                         <h1 className="h3 fw-bold m-0">Test results</h1>
-                        <div className="font-monospace small">ID: {testEntry.workout_id}</div>
-                        <div className="font-monospace small"><span className="text-capitalize">{testEntry.workout_arm}</span> arm</div>
-                        {testEntry.workout_type == WorkoutType.PEAK_FORCE_TEST && <TestResultsPeakForce testId={testEntry.workout_id} />}
-                        {testEntry.workout_type == WorkoutType.CRITICAL_FORCE_TEST_REPEATERS && <TestResultsCriticalForce testId={testEntry.workout_id} />}
+                        <div className="font-monospace small">ID: {workout.workout_id}</div>
+                        <div className="font-monospace small">Edge size: {workout.edge_size}{workout.edge_size != null && "mm"}</div>
+                        <div className="font-monospace small">Grip type: {workout.grip_type}</div>
+                        <div className="font-monospace small"><span className="text-capitalize">{workout.workout_arm}</span> arm</div>
+                        <div className="font-monospace small">Custom notes: <pre>{workout.notes}</pre></div>
+                        {workout.workout_type == WorkoutType.PEAK_FORCE_TEST && <TestResultsPeakForce testId={workout.workout_id} />}
+                        {workout.workout_type == WorkoutType.CRITICAL_FORCE_TEST_REPEATERS && <TestResultsCriticalForce testId={workout.workout_id} />}
                     </div>
                     {hasData && (
                         <div className="btn-group btn-group-sm  mt-auto mb-0" role="group" aria-label="Chart zoom controls">

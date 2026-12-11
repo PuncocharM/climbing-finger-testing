@@ -4,9 +4,9 @@ from datetime import datetime
 from typing import Sequence, Optional
 
 from sqlalchemy import String, DateTime, Enum, ForeignKey, Integer, TypeDecorator, Float
-from sqlalchemy.orm import Mapped, mapped_column, DeclarativeBase
+from sqlalchemy.orm import Mapped, mapped_column, DeclarativeBase, composite
 
-from schemas import WorkoutArm, WorkoutType, WorkoutEventType
+from schemas import WorkoutArm, WorkoutType, WorkoutEventType, RepeaterStructure
 
 
 class Base(DeclarativeBase):
@@ -21,6 +21,10 @@ class WorkoutEntity(Base):
     timestamp: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     workout_type: Mapped[WorkoutType] = mapped_column(Enum(WorkoutType), nullable=False)
     workout_arm: Mapped[WorkoutArm] = mapped_column(Enum(WorkoutArm), nullable=False)
+    grip_type: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    edge_size: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    notes: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    repeater_structure: Mapped[Optional[RepeaterStructure]] = composite(RepeaterStructure, column_template="rs_%s")
 
     def __repr__(self) -> str:
         return (
@@ -28,7 +32,10 @@ class WorkoutEntity(Base):
             f"workout_id={self.workout_id!r}, "
             f"timestamp={self.timestamp!r}, "
             f"workout_type={self.workout_type!r}, "
-            f"workout_arm={self.workout_arm!r}"
+            f"workout_arm={self.workout_arm!r},"
+            f"grip_type={self.grip_type!r},"
+            f"edge_size={self.edge_size!r},"
+            f"notes={self.notes!r}"
             ")"
         )
 

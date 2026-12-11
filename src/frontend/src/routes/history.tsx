@@ -120,6 +120,8 @@ export default function TestingHistory(): React.JSX.Element {
                                     <th className="py-3 text-center">Workout Id</th>
                                     <th className="py-3 text-center">Workout type</th>
                                     <th className="py-3 text-center">Worked arm</th>
+                                    <th className="py-3 text-center">Grip type</th>
+                                    <th className="py-3 text-center">Edge size</th>
                                     <th className="pe-4 py-3 text-end">Actions</th>
                                 </tr>
                                 </thead>
@@ -137,8 +139,14 @@ export default function TestingHistory(): React.JSX.Element {
                                         <td className="py-3 text-center font-monospace small">
                                             {workout.workout_type.replaceAll("_", " ")}
                                         </td>
-                                        <td className="py-3 text-center fw-bold text-success font-monospace">
+                                        <td className="py-3 text-center fw-bold font-monospace">
                                             {workout.workout_arm}
+                                        </td>
+                                        <td className="py-3 text-center fw-bold font-monospace">
+                                            {workout.grip_type}
+                                        </td>
+                                        <td className="py-3 text-center fw-bold font-monospace">
+                                            {workout.edge_size}{workout.edge_size != null && "mm"}
                                         </td>
                                         <td className="pe-4 py-3 text-end">
                                             <div className="d-inline-flex gap-2">

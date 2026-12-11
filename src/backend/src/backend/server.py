@@ -14,7 +14,7 @@ from persistence.database import init_db, DuplicateEntryError, WorkoutRepository
     PeakForceResultRepository, CriticalForceResultRepository
 from persistence.models import WorkoutEntity, WorkoutEventEntity, PeakForceTestResult, CriticalForceTestResult
 from schemas import WorkoutSchema, WorkoutEventSchema, Commands, WorkoutEventType, PeakForceTestSchema, \
-    CriticalForceTestSchema
+    CriticalForceTestSchema, RepeaterStructure
 
 
 @asynccontextmanager
@@ -93,10 +93,10 @@ def fetch_workout_by_id(workout_id: str) -> WorkoutEntity:
 @app.post("/api/workouts/new")
 def create_new_workout(new_workout_request: WorkoutSchema):
     try:
-        we = WorkoutEntity(**new_workout_request.model_dump())
+        we = WorkoutEntity(**new_workout_request.model_dump(exclude={"repeater_structure"}), repeater_structure=new_workout_request.repeater_structure)
     except Exception as e:
         log.error(f"Cannot convert workout request to entity: {str(e)}")
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Cannot create a workout {new_workout_request.workout_id}")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Cannot create a workout {new_workout_request.workout_id}") from e
 
     try:
         WorkoutRepository.save(we)

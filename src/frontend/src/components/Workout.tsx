@@ -86,6 +86,22 @@ function TargetWeightInput() {
     </>
 }
 
+function CustomSelect({name, id, possibleValues}: { name: string, id: string, possibleValues: string[] }) {
+    const [isOther, setIsOther] = useState<boolean>(false);
+
+    const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        setIsOther(e.currentTarget.value == "other")
+    }
+
+    return (<>
+        <select className="form-select" name={name} id={id} onChange={handleChange}>
+            {possibleValues.map(v => <option value={v}>{v}</option>)}
+            <option value="other">Other</option>
+        </select>
+        {isOther && <input type="text" className="form-control" name={name} autoFocus={true} />}
+    </>)
+}
+
 function _Workout({workoutType, resetWorkout} : {
     workoutType: WorkoutType,
     resetWorkout: () => void,
@@ -115,10 +131,13 @@ function _Workout({workoutType, resetWorkout} : {
 
     const startWorkout = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        const form = e.target;
+        const form = e.currentTarget;
         const formData = new FormData(form);
 
         const workoutArm = formData.get("arm") as WorkoutArm;
+        const gripType = String(formData.get("gripType"))
+        const edgeSize = Number(formData.get("edgeSize"))
+        const customNotes = String(formData.get("customNotes"))
 
         repeaterStructureKeys.map(k => {
             const v = formData.get(k);
@@ -139,8 +158,10 @@ function _Workout({workoutType, resetWorkout} : {
         }
 
 
+
+
         currentWorkoutIdRef.current = generateWorkoutId(workoutParams.workoutIdPrefix);
-        await sendNewWorkout(currentWorkoutIdRef.current, workoutType, workoutArm)
+        await sendNewWorkout(currentWorkoutIdRef.current, workoutType, repeaterStructure, workoutArm, gripType, edgeSize, customNotes)
         sendWorkoutPhase(WorkoutPhaseEvent.WORKOUT_START, currentWorkoutIdRef.current);
 
         const now = performance.now();
@@ -315,6 +336,18 @@ function _Workout({workoutType, resetWorkout} : {
                                     <p>{workoutParams.workoutDescription}</p>
                                     <form onSubmit={startWorkout} className="d-grid gap-2">
                                         <InputWorkoutArm />
+
+                                        <div className="row g-3">
+                                            <div className="col-6">
+                                                <label htmlFor="gripType" className="form-label">Grip type:</label>
+                                            </div>
+                                            <div className="col-6">
+                                                <CustomSelect name="gripType" id="gripType" possibleValues={["Half crimp", "Three finger drag"]} />
+                                            </div>
+                                        </div>
+
+                                        <NumberInputRow field_id="edgeSize" field_name="Edge size [mm]"  defaultValue={20}/>
+                                        <hr />
                                         {(Object.entries(REPEATER_STRUCTURE_FIELD_NAMES) as Array<[keyof RepeaterStructure, string]>)
                                             .filter(([k, _]) => workoutParams.customizableFields.includes(k))
                                             .map(([k, v]) =>
@@ -322,7 +355,14 @@ function _Workout({workoutType, resetWorkout} : {
                                                                 defaultValue={repeaterStructure[k]}/>
                                             )}
 
-                                        {workoutParams.isAssessment || <TargetWeightInput/>}
+                                        {workoutParams.isAssessment || <><hr /><TargetWeightInput/></>}
+
+                                        <hr />
+                                        <div className="row g-3">
+                                            <div>
+                                                <textarea className="form-control" placeholder="Custom notes..." name="customNotes"/>
+                                            </div>
+                                        </div>
                                         <button type="submit"
                                                 className="btn btn-primary btn-lg py-3 fw-bold rounded-3 shadow-sm">
                                             Start {capFirst(testOrWorkout)}

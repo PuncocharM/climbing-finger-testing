@@ -1,7 +1,10 @@
+from __future__ import annotations
+
+import dataclasses
 import enum
 from datetime import datetime
 from enum import StrEnum
-from typing import List
+from typing import List, Optional
 
 from pydantic import BaseModel
 
@@ -23,11 +26,25 @@ class WorkoutType(enum.Enum):
     WORKOUT_REPEATERS = "WORKOUT_REPEATERS"
 
 
+@dataclasses.dataclass
+class RepeaterStructure:
+    countdown: Optional[int]
+    pull_duration: Optional[int]
+    rest_reps_duration: Optional[int]
+    rest_sets_duration: Optional[int]
+    number_reps: Optional[int]
+    number_sets: Optional[int]
+
+
 class WorkoutSchema(BaseModel):
     timestamp: datetime
     workout_id: str
     workout_type: WorkoutType
     workout_arm: WorkoutArm
+    grip_type: Optional[str]
+    edge_size: Optional[float]
+    notes: Optional[str]
+    repeater_structure: Optional[RepeaterStructure]
 
 
 class WorkoutEventType(enum.Enum):
@@ -38,6 +55,7 @@ class WorkoutEventType(enum.Enum):
     REST_START = "REST_START"
     WORKOUT_END = "WORKOUT_END"
     WORKOUT_ABORT = "WORKOUT_ABORT"
+
 
 class WorkoutEventSchema(BaseModel):
     timestamp: datetime
@@ -54,6 +72,7 @@ class Commands(StrEnum):
 class PeakForceTestSchema(BaseModel):
     set_peaks: List[float]
     max_force: float
+
 
 class CriticalForceTestSchema(BaseModel):
     set_averages: List[float]
