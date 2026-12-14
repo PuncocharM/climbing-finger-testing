@@ -1,5 +1,5 @@
 import {useNavigate} from "react-router";
-import React from "react";
+import React, {useState} from "react";
 
 
 export function PageContainer({children}: { children: React.ReactNode }) {
@@ -76,4 +76,28 @@ export function NumberInputRow({field_id, field_name, defaultValue, onChange}: {
             </div>
         </div>
     )
+}
+
+export function CustomSelect({name, id, possibleValues, setter}: {
+    name: string,
+    id: string,
+    possibleValues: string[],
+    setter?: (value: (((prevState: string) => string) | string)) => void
+}) {
+    const [isOther, setIsOther] = useState<boolean>(false);
+
+    const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        setIsOther(e.currentTarget.value == "other")
+        if (e.currentTarget.value != "other" && setter != null) {
+            setter(e.currentTarget.value);
+        }
+    }
+
+    return (<>
+        <select className="form-select" name={name} id={id} onChange={handleChange}>
+            {possibleValues.map(v => <option value={v}>{v}</option>)}
+            <option value="other">Other</option>
+        </select>
+        {isOther && <input type="text" className="form-control" name={name} autoFocus={true}/>}
+    </>)
 }
