@@ -20,10 +20,9 @@ export default function WorkoutEdit(): React.JSX.Element {
 
     const [workout, setWorkout] = useState<WorkoutSchema | null>(null);
 
-    // form state (edge size is kept as a string so the input can be empty)
     const [workoutArm, setWorkoutArm] = useState<WorkoutArm>(WorkoutArm.BOTH);
     const [gripType, setGripType] = useState<string>('');
-    const [edgeSize, setEdgeSize] = useState<string>('');
+    const [edgeSize, setEdgeSize] = useState<number | null>(null);
     const [notes, setNotes] = useState<string>('');
 
     const [loading, setLoading] = useState<boolean>(true);
@@ -41,7 +40,7 @@ export default function WorkoutEdit(): React.JSX.Element {
                 setWorkout(w);
                 setWorkoutArm(w.workout_arm);
                 setGripType(w.grip_type ?? '');
-                setEdgeSize(w.edge_size != null ? String(w.edge_size) : '');
+                setEdgeSize(w.edge_size);
                 setNotes(w.notes ?? '');
             })
             .catch(e => {
@@ -50,17 +49,16 @@ export default function WorkoutEdit(): React.JSX.Element {
             .finally(() => setLoading(false));
     }, [workoutId]);
 
-    const edgeSizeInvalid = edgeSize.trim() !== '' && (isNaN(Number(edgeSize)) || Number(edgeSize) <= 0);
 
     const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        if (!workout || edgeSizeInvalid) return;
+        if (!workout) return;
 
         const payload: WorkoutSchema = {
             ...workout,
             workout_arm: workoutArm,
             grip_type: gripType.trim(),
-            edge_size: edgeSize.trim() === '' ? null : Number(edgeSize),
+            edge_size: edgeSize,
             notes: notes,
         };
 
@@ -152,9 +150,9 @@ export default function WorkoutEdit(): React.JSX.Element {
                             type="number"
                             min="0"
                             step="any"
-                            className={`form-control ${edgeSizeInvalid ? 'is-invalid' : ''}`}
-                            value={edgeSize}
-                            onChange={(e) => setEdgeSize(e.target.value)}
+                            className={`form-control`}
+                            value={edgeSize == null ? '' : edgeSize}
+                            onChange={(e) => setEdgeSize(e.target.value == '' ? null : Number(e.target.value))}
                             disabled={saving}
                         />
                         <div className="invalid-feedback">Edge size must be a positive number.</div>
@@ -188,7 +186,7 @@ export default function WorkoutEdit(): React.JSX.Element {
                         <button
                             type="submit"
                             className="btn btn-primary rounded-pill px-4"
-                            disabled={saving || edgeSizeInvalid || gripType.trim() === ''}
+                            disabled={saving || gripType.trim() === ''}
                         >
                             {saving ? "Saving..." : "Save changes"}
                         </button>

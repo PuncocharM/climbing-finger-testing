@@ -3,6 +3,7 @@ import {useNavigate} from "react-router";
 import {
     generateWorkoutId,
     getPhaseStyles,
+    GRIP_TYPES,
     playBeep,
     type RepeaterStructure,
     sendNewWorkout,
@@ -15,7 +16,7 @@ import {
 import {defaultRepeaterStructure, workoutParamsPresets} from "../config.ts";
 import {resetMaxWeight, Scale} from "./Scale.tsx";
 import "../../styles/common.scss"
-import {ButtonHome, NumberInputRow, PageContainer, ScaleContainer} from "./utilComponents.tsx";
+import {ButtonHome, CustomSelect, NumberInputRow, PageContainer, ScaleContainer} from "./utilComponents.tsx";
 import {capFirst} from "../utils.ts";
 
 
@@ -84,22 +85,6 @@ function TargetWeightInput() {
             <NumberInputRow field_id="targetWeightValue" field_name="Target weight [kg]" defaultValue={10} />
         )}
     </>
-}
-
-function CustomSelect({name, id, possibleValues}: { name: string, id: string, possibleValues: string[] }) {
-    const [isOther, setIsOther] = useState<boolean>(false);
-
-    const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        setIsOther(e.currentTarget.value == "other")
-    }
-
-    return (<>
-        <select className="form-select" name={name} id={id} onChange={handleChange}>
-            {possibleValues.map(v => <option value={v}>{v}</option>)}
-            <option value="other">Other</option>
-        </select>
-        {isOther && <input type="text" className="form-control" name={name} autoFocus={true} />}
-    </>)
 }
 
 function _Workout({workoutType, resetWorkout} : {
@@ -342,7 +327,7 @@ function _Workout({workoutType, resetWorkout} : {
                                                 <label htmlFor="gripType" className="form-label">Grip type:</label>
                                             </div>
                                             <div className="col-6">
-                                                <CustomSelect name="gripType" id="gripType" possibleValues={["Half crimp", "Three finger drag"]} />
+                                                <CustomSelect name="gripType" id="gripType" possibleValues={GRIP_TYPES} />
                                             </div>
                                         </div>
 

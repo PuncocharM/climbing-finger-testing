@@ -163,3 +163,5 @@ export interface ScaleData {
     weights: number[];
     max_weights: number[];
 }
+
+export const GRIP_TYPES = ["Half crimp", "Three finger drag"];
