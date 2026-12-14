@@ -14,7 +14,7 @@ from persistence.database import init_db, DuplicateEntryError, WorkoutRepository
     PeakForceResultRepository, CriticalForceResultRepository
 from persistence.models import WorkoutEntity, WorkoutEventEntity, PeakForceTestResult, CriticalForceTestResult
 from schemas import WorkoutSchema, WorkoutEventSchema, Commands, WorkoutEventType, PeakForceTestSchema, \
-    CriticalForceTestSchema, RepeaterStructure
+    CriticalForceTestSchema, RepeaterStructure, WorkoutUpdateSchema
 
 
 @asynccontextmanager
@@ -109,6 +109,21 @@ def create_new_workout(new_workout_request: WorkoutSchema):
 
     log.info(f"[{new_workout_request.timestamp}] Recorded new workout: {new_workout_request.workout_id}")
     return {"status": "success"}
+
+
+@app.put("/api/workouts/{workout_id}", response_model=WorkoutSchema)
+def update_workout(workout_id: str, workout_update: WorkoutUpdateSchema) -> WorkoutEntity:
+    try:
+        updated = WorkoutRepository.update(workout_id, workout_update.model_dump())
+    except Exception as e:
+        log.error(f"Cannot update workout {workout_id}: {str(e)}")
+        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "Cannot update the workout") from e
+
+    if updated is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Workout not found {workout_id}.")
+
+    log.info(f"[{workout_id}] Workout updated.")
+    return updated
 
 
 @app.delete("/api/workouts/{workout_id}")

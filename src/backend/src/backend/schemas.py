@@ -47,6 +47,15 @@ class WorkoutSchema(BaseModel):
     repeater_structure: Optional[RepeaterStructure]
 
 
+class WorkoutUpdateSchema(BaseModel):
+    """Editable workout fields. Other fields sent by the client (id, timestamp, type,
+    repeater_structure) are ignored, so they cannot be changed through the update endpoint."""
+    workout_arm: WorkoutArm
+    grip_type: Optional[str]
+    edge_size: Optional[float]
+    notes: Optional[str]
+
+
 class WorkoutEventType(enum.Enum):
     __test__ = False
 

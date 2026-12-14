@@ -54,7 +54,7 @@ export interface WorkoutSchema {
     workout_type: WorkoutType
     workout_arm: WorkoutArm
     grip_type: string
-    edge_size: number
+    edge_size: number | null
     notes: string
     repeater_structure: RepeaterStructureSchema
 }

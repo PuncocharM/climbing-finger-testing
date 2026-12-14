@@ -1,11 +1,11 @@
 import {useEffect, useRef, useState} from 'react';
-import {useParams} from 'react-router';
+import {useNavigate, useParams} from 'react-router';
 import "../../styles/common.scss"
 import axios from "axios";
 import {Chart as ChartJS} from "chart.js";
 
 import {
-    ButtonBackToTests,
+    ButtonBackToWorkouts,
     ButtonHome,
     ErrorCard,
     LoadingSpinner,
@@ -18,8 +18,9 @@ import Chart from "../components/ChartScaleData.tsx";
 import {TestResultsCriticalForce, TestResultsPeakForce} from "../components/TestResults.tsx";
 
 
-export default function TestResults() {
-    const { testId } = useParams<{ testId: string }>();
+export default function WorkoutResults() {
+    const { workoutId } = useParams<{ workoutId: string }>();
+    const navigate = useNavigate();
 
     const [workout, setWorkout] = useState<WorkoutSchema | null>(null);
     const [testEvents, setTestEvents] = useState<WorkoutEventSchema[]>([]);
@@ -34,9 +35,9 @@ export default function TestResults() {
         setError(null);
 
         Promise.all([
-            axios.get<WorkoutSchema>(`${config.apiEndpoint}/workouts/${testId}`),
-            axios.get<WorkoutEventSchema[]>(`${config.apiEndpoint}/workouts/${testId}/workout-events`),
-            axios.get<ScaleData>(`${config.apiEndpoint}/workouts/${testId}/scale-data`),
+            axios.get<WorkoutSchema>(`${config.apiEndpoint}/workouts/${workoutId}`),
+            axios.get<WorkoutEventSchema[]>(`${config.apiEndpoint}/workouts/${workoutId}/workout-events`),
+            axios.get<ScaleData>(`${config.apiEndpoint}/workouts/${workoutId}/scale-data`),
         ])
             .then(([entryRes, eventsRes, scaleRes]) => {
                 setWorkout(entryRes.data);
@@ -53,7 +54,7 @@ export default function TestResults() {
             .finally(() => {
                 setLoading(false);
             });
-    }, [testId]);
+    }, [workoutId]);
 
 
 
@@ -61,7 +62,7 @@ export default function TestResults() {
         return (
             <PageContainer>
                 <ButtonHome />
-                <ButtonBackToTests />
+                <ButtonBackToWorkouts />
                 <LoadingSpinner />
             </PageContainer>
         );
@@ -71,7 +72,7 @@ export default function TestResults() {
         return (
             <PageContainer>
                 <ButtonHome />
-                <ButtonBackToTests />
+                <ButtonBackToWorkouts />
                 <ErrorCard title="Failed to load test results" error={error || "Could not retrieve data."} />
             </PageContainer>
         );
@@ -82,11 +83,20 @@ export default function TestResults() {
     return (
         <PageContainer>
             <ButtonHome />
-            <ButtonBackToTests />
+            <ButtonBackToWorkouts />
             <div className="container-md py-4" style={{ maxWidth: '900px' }}>
                 <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-2">
                     <div className="mb-4">
-                        <h1 className="h3 fw-bold m-0">Test results</h1>
+                        <div className="d-flex align-items-center gap-3">
+                            <h1 className="h3 fw-bold m-0">Test results</h1>
+                            <button
+                                type="button"
+                                className="btn btn-sm btn-outline-warning rounded-pill px-3"
+                                onClick={() => navigate(`/workout-edit/${workout.workout_id}`)}
+                            >
+                                Edit
+                            </button>
+                        </div>
                         <div className="font-monospace small">ID: {workout.workout_id}</div>
                         <div className="font-monospace small">Edge size: {workout.edge_size}{workout.edge_size != null && "mm"}</div>
                         <div className="font-monospace small">Grip type: {workout.grip_type}</div>

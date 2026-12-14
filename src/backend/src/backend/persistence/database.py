@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
-from typing import Iterator, Optional, Sequence, TypeVar, Generic
+from typing import Any, Iterator, Optional, Sequence, TypeVar, Generic
 
 from sqlalchemy import create_engine, select, event
 from sqlalchemy.engine import Engine
@@ -96,6 +96,23 @@ class Repository(Generic[E, PK]):
     def get_all(cls) -> Sequence[E]:
         with _session_scope() as session:
             return session.scalars(select(cls.t)).all()
+
+    @classmethod
+    def update(cls, pk: PK, values: dict[str, Any]) -> Optional[E]:
+        """
+        Set the given attributes on an existing entry and commit.
+        Returns the updated entry, or None if no entry with this primary key exists.
+        """
+        with _session_scope() as session:
+            entry = session.get(cls.t, pk)
+            if entry is None:
+                return None
+            for name, value in values.items():
+                if not hasattr(entry, name):
+                    raise ValueError(f"{cls.t.__name__} has no attribute '{name}'")
+                setattr(entry, name, value)
+            return entry
+
 
 
 class WorkoutRepository(Repository[WorkoutEntity, str]):

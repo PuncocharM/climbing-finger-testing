@@ -40,7 +40,7 @@ export function ButtonHome() {
     return <ButtonBack path="/" title="Back to Scale Dashboard" />
 }
 
-export function ButtonBackToTests() {
+export function ButtonBackToWorkouts() {
     return <ButtonBack path="/history" title="Back to All Workouts" />
 }
 

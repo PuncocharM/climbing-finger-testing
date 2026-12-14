@@ -6,50 +6,50 @@ import type {WorkoutSchema} from "../components/workout-commons.ts";
 import {config} from "../config.ts";
 import {ButtonHome, ErrorCard, LoadingSpinner, PageContainer} from "../components/utilComponents.tsx";
 
-export default function TestingHistory(): React.JSX.Element {
+export default function WorkoutHistory(): React.JSX.Element {
     const navigate = useNavigate();
 
-    const [tests, setTests] = useState<WorkoutSchema[]>([]);
+    const [workouts, setWorkouts] = useState<WorkoutSchema[]>([]);
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
 
 
-    function fetchPastTests() {
+    function fetchPastWorkouts() {
         setLoading(true);
         setError(null);
         axios.get<WorkoutSchema[]>(config.apiEndpoint + "/workouts")
             .then(r => {
-                setTests(r.data);
+                setWorkouts(r.data);
             })
             .catch((e) => {
-                setError(e.message || "Failed fetch past tests.");
+                setError(e.message || "Failed fetch past workouts.");
             })
             .finally(() => setLoading(false));
     }
 
     useEffect(() => {
-        fetchPastTests();
+        fetchPastWorkouts();
     }, []);
 
-    const handleTestDeletion = async (e: React.MouseEvent, testId: string) => {
+    const handleWorkoutDeletion = async (e: React.MouseEvent, workoutId: string) => {
         e.stopPropagation();
 
-        const confirmed = window.confirm(`Are you sure you want to permanently delete test record ${testId}? This operation cannot be undone.`);
+        const confirmed = window.confirm(`Are you sure you want to permanently delete workout record ${workoutId}? This operation cannot be undone.`);
         if (!confirmed) return;
 
-        axios.delete(`${config.apiEndpoint}/workouts/${testId}`)
+        axios.delete(`${config.apiEndpoint}/workouts/${workoutId}`)
             .then(() => {
-                fetchPastTests()
+                fetchPastWorkouts()
             })
             .catch(r => {
                 alert(`Deletion failure: ${r.message || "Could not complete operation."}`);
             })
     };
 
-    const filteredTests = tests.filter((test) => {
-        const matchId = test.workout_id.toLowerCase().includes(searchQuery.toLowerCase());
-        const matchDate = test.timestamp.toLowerCase().includes(searchQuery.toLowerCase());
+    const filteredWorkouts = workouts.filter((workout) => {
+        const matchId = workout.workout_id.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchDate = workout.timestamp.toLowerCase().includes(searchQuery.toLowerCase());
         return matchId || matchDate;
     });
 
@@ -103,10 +103,10 @@ export default function TestingHistory(): React.JSX.Element {
                     />
                 </div>
 
-                {filteredTests.length === 0 ? (
+                {filteredWorkouts.length === 0 ? (
                     <div className="card bg-dark-subtle border-secondary p-5 text-center rounded-4">
                         <span className="fs-2 mb-2 d-block">📂</span>
-                        <h2 className="h5 fw-bold text-muted">No Test History Profiles Found</h2>
+                        <h2 className="h5 fw-bold text-muted">No Workout History Profiles Found</h2>
                         <p className="small text-muted mb-4">No entries match your criteria.</p>
                     </div>
                 ) : (
@@ -126,7 +126,7 @@ export default function TestingHistory(): React.JSX.Element {
                                 </tr>
                                 </thead>
                                 <tbody className="border-top-0">
-                                {filteredTests.map((workout) => (
+                                {filteredWorkouts.map((workout) => (
                                     <tr
                                         key={workout.workout_id}
                                     >
@@ -151,13 +151,19 @@ export default function TestingHistory(): React.JSX.Element {
                                         <td className="pe-4 py-3 text-end">
                                             <div className="d-inline-flex gap-2">
                                                 <button
-                                                    onClick={() => navigate(`/test-results/${workout.workout_id}`)}
+                                                    onClick={() => navigate(`/workout-results/${workout.workout_id}`)}
                                                     className="btn btn-sm btn-outline-info rounded-pill px-3"
                                                 >
                                                     View
                                                 </button>
                                                 <button
-                                                    onClick={(e) => handleTestDeletion(e, workout.workout_id)}
+                                                    onClick={() => navigate(`/workout-edit/${workout.workout_id}`)}
+                                                    className="btn btn-sm btn-outline-warning rounded-pill px-3"
+                                                >
+                                                    Edit
+                                                </button>
+                                                <button
+                                                    onClick={(e) => handleWorkoutDeletion(e, workout.workout_id)}
                                                     className="btn btn-sm btn-outline-danger rounded-pill px-2"
                                                     title="Delete this record"
                                                 >
