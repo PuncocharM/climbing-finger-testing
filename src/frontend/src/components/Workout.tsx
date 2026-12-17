@@ -299,7 +299,7 @@ function _Workout({workoutType, resetWorkout} : {
                      style={{maxWidth: '450px', borderRadius: '1rem'}}>
                     <div className="row g-2 mb-2">
                         <button
-                            onClick={() => navigate(`/test-results/${currentWorkoutIdRef.current}`)}
+                            onClick={() => navigate(`/workout-results/${currentWorkoutIdRef.current}`)}
                             className="btn btn-primary fw-bold px-4 py-2 w-100 shadow-sm border-0"
                         >
                             View Test Results
