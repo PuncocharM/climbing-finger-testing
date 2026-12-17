@@ -1,17 +1,26 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router';
+import React, {useEffect, useMemo, useState} from 'react';
+import {useNavigate} from 'react-router';
 import "../../styles/common.scss"
 import axios from "axios";
-import type {WorkoutSchema} from "../components/workout-commons.ts";
+import {type WorkoutSchema, WorkoutType} from "../components/workout-commons.ts";
 import {config} from "../config.ts";
 import {ButtonHome, ErrorCard, LoadingSpinner, PageContainer} from "../components/utilComponents.tsx";
+import {TestResultsCriticalForce, TestResultsPeakForce} from "../components/TestResults.tsx";
+
+type WorkoutWithDate = WorkoutSchema & {date: Date}
+enum All {
+    ALL = "ALL"
+}
+type WorkoutTypeOrAll = WorkoutType | All
 
 export default function WorkoutHistory(): React.JSX.Element {
     const navigate = useNavigate();
 
-    const [workouts, setWorkouts] = useState<WorkoutSchema[]>([]);
+    const [workouts, setWorkouts] = useState<WorkoutWithDate[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
+
+    const [displayMode, setDisplayMode] = useState<WorkoutTypeOrAll>(All.ALL);
 
 
     function fetchPastWorkouts() {
@@ -19,7 +28,10 @@ export default function WorkoutHistory(): React.JSX.Element {
         setError(null);
         axios.get<WorkoutSchema[]>(config.apiEndpoint + "/workouts")
             .then(r => {
-                setWorkouts(r.data);
+                setWorkouts((r.data
+                    .map(w => {return {...w, date: new Date(w.timestamp)}}) as WorkoutWithDate[])
+                    .sort((a,b) => b.date.getTime() - a.date.getTime())
+                );
             })
             .catch((e) => {
                 setError(e.message || "Failed fetch past workouts.");
@@ -46,15 +58,25 @@ export default function WorkoutHistory(): React.JSX.Element {
             })
     };
 
-    const formatDisplayDate = (isoString: string): string => {
-        try {
-            const date = new Date(isoString);
-            return date.toLocaleDateString('en-US', {
-                year: 'numeric', month: 'short', day: 'numeric',
-                hour: '2-digit', minute: '2-digit'
-            });
-        } catch { return isoString; }
+    const formatDisplayDate = (date: Date): string => {
+        return date.toLocaleString('cs-CZ', {
+            year: 'numeric', month: 'numeric', day: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+        });
     };
+
+        const handleDisplayChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setDisplayMode(e.currentTarget.value as WorkoutTypeOrAll);
+    }
+
+    const filteredWorkouts = useMemo(() => {
+        if (displayMode == All.ALL) {
+            return workouts
+        } else {
+            return workouts.filter(w => w.workout_type == displayMode)
+        }
+    }, [workouts, displayMode])
+
 
     if (loading) {
         return (
@@ -85,7 +107,23 @@ export default function WorkoutHistory(): React.JSX.Element {
                     <h1 className="h3 fw-bold text-light m-0">Workout Log History</h1>
                 </div>
 
-                {workouts.length === 0 ? (
+                <div className="mb-3">
+                    <div className="btn-group">
+                        {[...Object.values(All), ...Object.values(WorkoutType)].map(v => {
+                            const vDisp = v.replaceAll("_", " ")
+                            const id = "displayMode-" + v;
+
+                            return (<>
+                                <input type="radio" className="btn-check" name="displayMode" id={id} value={v}
+                                       autoComplete="off" defaultChecked={displayMode == v}
+                                       onChange={handleDisplayChange}/>
+                                <label className="btn btn-outline-secondary" htmlFor={id}>{vDisp}</label>
+                            </>)
+                        })}
+                    </div>
+                </div>
+
+                {filteredWorkouts.length === 0 ? (
                     <div className="card bg-dark-subtle border-secondary p-5 text-center rounded-4">
                         <span className="fs-2 mb-2 d-block">📂</span>
                         <h2 className="h5 fw-bold text-muted">No Workout History Profiles Found</h2>
@@ -99,28 +137,25 @@ export default function WorkoutHistory(): React.JSX.Element {
                                 <thead className="table-light text-uppercase tracking-wider small">
                                 <tr>
                                     <th className="ps-4 py-3">Date & Time</th>
-                                    <th className="py-3 text-center">Workout Id</th>
-                                    <th className="py-3 text-center">Workout type</th>
+                                    {displayMode == All.ALL && <th className="py-3 text-center">Workout type</th>}
                                     <th className="py-3 text-center">Worked arm</th>
                                     <th className="py-3 text-center">Grip type</th>
                                     <th className="py-3 text-center">Edge size</th>
+                                    <th className="py-3 text-center">Results</th>
                                     <th className="pe-4 py-3 text-end">Actions</th>
                                 </tr>
                                 </thead>
                                 <tbody className="border-top-0">
-                                {workouts.map((workout) => (
+                                {filteredWorkouts.map((workout) => (
                                     <tr
                                         key={workout.workout_id}
                                     >
                                         <td className="ps-4 py-3 fw-semibold font-monospace small text-emerald-400">
-                                            {formatDisplayDate(workout.timestamp)}
+                                            {formatDisplayDate(workout.date)}
                                         </td>
-                                        <td className="py-3 text-center fw-bold text-warning font-monospace">
-                                            {workout.workout_id}
-                                        </td>
-                                        <td className="py-3 text-center font-monospace small">
+                                         {displayMode == All.ALL && <td className="py-3 text-center font-monospace small">
                                             {workout.workout_type.replaceAll("_", " ")}
-                                        </td>
+                                        </td>}
                                         <td className="py-3 text-center fw-bold font-monospace">
                                             {workout.workout_arm}
                                         </td>
@@ -129,6 +164,14 @@ export default function WorkoutHistory(): React.JSX.Element {
                                         </td>
                                         <td className="py-3 text-center fw-bold font-monospace">
                                             {workout.edge_size}{workout.edge_size != null && "mm"}
+                                        </td>
+                                         <td className="py-3 text-center font-monospace small">
+                                            {
+                                                workout.workout_type == WorkoutType.PEAK_FORCE_TEST ? <TestResultsPeakForce workoutId={workout.workout_id} compact={true}/> :
+                                                workout.workout_type == WorkoutType.CRITICAL_FORCE_TEST_REPEATERS ? <TestResultsCriticalForce workoutId={workout.workout_id} compact={true} /> :
+                                                    null
+                                            }
+
                                         </td>
                                         <td className="pe-4 py-3 text-end">
                                             <div className="d-inline-flex gap-2">

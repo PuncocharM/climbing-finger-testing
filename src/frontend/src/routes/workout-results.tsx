@@ -102,8 +102,8 @@ export default function WorkoutResults() {
                         <div className="font-monospace small">Grip type: {workout.grip_type}</div>
                         <div className="font-monospace small"><span className="text-capitalize">{workout.workout_arm}</span> arm</div>
                         <div className="font-monospace small">Custom notes: <pre>{workout.notes}</pre></div>
-                        {workout.workout_type == WorkoutType.PEAK_FORCE_TEST && <TestResultsPeakForce testId={workout.workout_id} />}
-                        {workout.workout_type == WorkoutType.CRITICAL_FORCE_TEST_REPEATERS && <TestResultsCriticalForce testId={workout.workout_id} />}
+                        {workout.workout_type == WorkoutType.PEAK_FORCE_TEST && <TestResultsPeakForce workoutId={workout.workout_id} />}
+                        {workout.workout_type == WorkoutType.CRITICAL_FORCE_TEST_REPEATERS && <TestResultsCriticalForce workoutId={workout.workout_id} />}
                     </div>
                     {hasData && (
                         <div className="btn-group btn-group-sm  mt-auto mb-0" role="group" aria-label="Chart zoom controls">

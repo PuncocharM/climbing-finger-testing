@@ -14,7 +14,7 @@ interface CriticalForceTestResult {
     w_prime: number
 }
 
-export function TestResultsPeakForce({testId}: { testId: string }) {
+export function TestResultsPeakForce({workoutId, compact}: { workoutId: string, compact?: boolean }) {
     const [testResults, setTestResults] = useState<PeakForceTestResult | null>(null)
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
@@ -23,7 +23,7 @@ export function TestResultsPeakForce({testId}: { testId: string }) {
         setLoading(true);
         setError(null);
 
-        axios.get<PeakForceTestResult>(`${config.apiEndpoint}/workouts/${testId}/test-results-peak-force`)
+        axios.get<PeakForceTestResult>(`${config.apiEndpoint}/workouts/${workoutId}/test-results-peak-force`)
             .then(r => {
                 setTestResults(r.data)
             })
@@ -34,7 +34,7 @@ export function TestResultsPeakForce({testId}: { testId: string }) {
                 setLoading(false);
             })
 
-    }, [testId])
+    }, [workoutId])
 
     if (loading) {
         return <LoadingSpinner />
@@ -42,6 +42,12 @@ export function TestResultsPeakForce({testId}: { testId: string }) {
 
     if (error || testResults == null) {
         return <ErrorCard title="Failed to load peak force test results" error={error || "Could not retrieve data."} />
+    }
+
+    if (compact === true) {
+        return (
+            <>{testResults.max_force.toFixed(2)} kg</>
+        )
     }
 
     return (
@@ -53,7 +59,7 @@ export function TestResultsPeakForce({testId}: { testId: string }) {
 }
 
 
-export function TestResultsCriticalForce({testId}: { testId: string }) {
+export function TestResultsCriticalForce({workoutId, compact}: { workoutId: string, compact?: boolean }) {
     const [testResults, setTestResults] = useState<CriticalForceTestResult | null>(null)
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
@@ -62,7 +68,7 @@ export function TestResultsCriticalForce({testId}: { testId: string }) {
         setLoading(true);
         setError(null);
 
-        axios.get<CriticalForceTestResult>(`${config.apiEndpoint}/workouts/${testId}/test-results-critical-force`)
+        axios.get<CriticalForceTestResult>(`${config.apiEndpoint}/workouts/${workoutId}/test-results-critical-force`)
             .then(r => {
                 setTestResults(r.data)
             })
@@ -73,7 +79,7 @@ export function TestResultsCriticalForce({testId}: { testId: string }) {
                 setLoading(false);
             })
 
-    }, [testId])
+    }, [workoutId])
 
     if (loading) {
         return <LoadingSpinner />
@@ -81,6 +87,12 @@ export function TestResultsCriticalForce({testId}: { testId: string }) {
 
     if (error || testResults == null) {
         return <ErrorCard title="Failed to load peak force test results" error={error || "Could not retrieve data."} />
+    }
+
+    if (compact === true) {
+        return (<>
+            CF: {testResults.critical_force.toFixed(2)} kg, W': {testResults.w_prime.toFixed(2)} kg
+        </>)
     }
 
     return (
