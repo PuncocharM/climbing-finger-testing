@@ -10,7 +10,6 @@ export default function WorkoutHistory(): React.JSX.Element {
     const navigate = useNavigate();
 
     const [workouts, setWorkouts] = useState<WorkoutSchema[]>([]);
-    const [searchQuery, setSearchQuery] = useState<string>('');
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -46,12 +45,6 @@ export default function WorkoutHistory(): React.JSX.Element {
                 alert(`Deletion failure: ${r.message || "Could not complete operation."}`);
             })
     };
-
-    const filteredWorkouts = workouts.filter((workout) => {
-        const matchId = workout.workout_id.toLowerCase().includes(searchQuery.toLowerCase());
-        const matchDate = workout.timestamp.toLowerCase().includes(searchQuery.toLowerCase());
-        return matchId || matchDate;
-    });
 
     const formatDisplayDate = (isoString: string): string => {
         try {
@@ -92,18 +85,7 @@ export default function WorkoutHistory(): React.JSX.Element {
                     <h1 className="h3 fw-bold text-light m-0">Workout Log History</h1>
                 </div>
 
-                <div className="mb-4">
-                    <input
-                        type="text"
-                        placeholder="Search log entries..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="form-control form-control-lg bg-secondary bg-opacity-20 border-secondary text-light placeholder-muted rounded-4"
-                        style={{fontSize: '1rem'}}
-                    />
-                </div>
-
-                {filteredWorkouts.length === 0 ? (
+                {workouts.length === 0 ? (
                     <div className="card bg-dark-subtle border-secondary p-5 text-center rounded-4">
                         <span className="fs-2 mb-2 d-block">📂</span>
                         <h2 className="h5 fw-bold text-muted">No Workout History Profiles Found</h2>
@@ -126,7 +108,7 @@ export default function WorkoutHistory(): React.JSX.Element {
                                 </tr>
                                 </thead>
                                 <tbody className="border-top-0">
-                                {filteredWorkouts.map((workout) => (
+                                {workouts.map((workout) => (
                                     <tr
                                         key={workout.workout_id}
                                     >
