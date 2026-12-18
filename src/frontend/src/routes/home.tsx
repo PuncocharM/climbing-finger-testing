@@ -16,7 +16,9 @@ export const MetronomeIcon = (props: React.SVGProps<SVGSVGElement>) => (
 export default function Home(): React.JSX.Element {
     const navigate = useNavigate();
     const [useTargetWeight, setUseTargetWeight] = useState<boolean>(false);
-    const [targetWeight, setTargetWeight] = useState<number>(1);
+    const [targetWeight, setTargetWeight] = useState<string>('0');
+    const [targetMaxWeight, setTargetMaxWeight] = useState<string>('1');
+    const [targetWeightPerc, setTargetWeightPerc] = useState<string>('0');
     const metronomeRef = useRef<number>(0)
 
 
@@ -41,16 +43,6 @@ export default function Home(): React.JSX.Element {
         }
     }
 
-
-    const handleToggleUseTargetWeight = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setUseTargetWeight(e.currentTarget.checked);
-    }
-
-    const handleChangeTargetWeight = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setTargetWeight(Number(e.currentTarget.value));
-    }
-
-
     function submitCalibrate(e: React.SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
 
@@ -70,7 +62,7 @@ export default function Home(): React.JSX.Element {
             <PageContainer>
                 <ScaleContainer>
 
-                    <Scale displayMaxWeight={true} targetWeight={useTargetWeight ? targetWeight : null}/>
+                    <Scale displayMaxWeight={true} targetWeight={useTargetWeight ? Number(targetWeight) : null}/>
 
                     <div className="row g-2 mb-2">
                         <div className="col-4">
@@ -96,22 +88,69 @@ export default function Home(): React.JSX.Element {
                     <form onSubmit={(e) => e.preventDefault()}>
                         <div className="row g-2 mt-2">
                             <div className="col-6">
-                                <input type="checkbox" className="btn-check" id="btn-target-weight" autoComplete="off"
-                                       name="useTargetWeight" onChange={handleToggleUseTargetWeight}/>
+                                <input type="checkbox" defaultChecked={useTargetWeight}
+                                       className="btn-check" id="btn-target-weight" autoComplete="off"
+                                       name="useTargetWeight"
+                                       onChange={e => {
+                                           setUseTargetWeight(e.currentTarget.checked);
+                                       }}/>
                                 <label className="btn btn-outline-light" htmlFor="btn-target-weight"><i
                                     className="bi bi-bullseye"></i> Use Target Weight</label>
                             </div>
-                            {useTargetWeight &&
-                                <div className="col-6">
+                        </div>
+                        {useTargetWeight &&
+                            <div className="row g-2 mt-2 card card-body bg-secondary-subtle">
+                                <div className="col-8">
                                     <div className="input-group">
+                                        <span className="input-group-text">Target: </span>
                                         <input type="number" className="form-control" name="targetWeight"
                                                id="targetWeight" min={0}
-                                               defaultValue={targetWeight} onChange={handleChangeTargetWeight}/>
+                                               value={targetWeight}
+                                               onChange={e => {
+                                                   const t = e.currentTarget.value;
+                                                   setTargetWeight(t)
+                                                   if (Number(targetMaxWeight) < Number(t)) {
+                                                       setTargetMaxWeight(t)
+                                                       setTargetWeightPerc('100')
+                                                   } else {
+                                                       setTargetWeightPerc(String(Number(t) / Number(targetMaxWeight) * 100))
+                                                   }
+                                               }}
+                                        />
                                         <span className="input-group-text">kg</span>
                                     </div>
                                 </div>
-                            }
-                        </div>
+
+                                <div className="col-12">
+                                    <div className="input-group">
+                                        <span className="input-group-text">=</span>
+                                        <input type="number" className="form-control" min={0} max={100}
+                                               value={targetWeightPerc.length <= 5 ? targetWeightPerc : String(Number(targetWeightPerc).toFixed(2))}
+                                               onChange={(e) => {
+                                                   const c = e.currentTarget.value
+                                                   setTargetWeightPerc(c)
+                                                   setTargetWeight(String(Number(targetMaxWeight) * Number(c) / 100))
+                                               }}
+                                        />
+                                        <span className="input-group-text">% of max</span>
+                                        <input type="number" className="form-control" min={1}
+                                               value={targetMaxWeight}
+                                               onChange={(e) => {
+                                                   const m = e.currentTarget.value
+                                                   setTargetMaxWeight(m)
+                                                   if (Number(targetWeight) > Number(m)) {
+                                                       setTargetWeight(m)
+                                                       setTargetWeightPerc('100')
+                                                   } else {
+                                                       setTargetWeightPerc(String(Number(targetWeight) / Number(m) * 100))
+                                                   }
+                                               }}
+                                        />
+                                        <span className="input-group-text">kg</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
                     </form>
 
                     <div className="row g-2 mt-2">
