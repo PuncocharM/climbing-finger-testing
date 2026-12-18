@@ -37,11 +37,11 @@ export function TestResultsPeakForce({workoutId, compact}: { workoutId: string, 
     }, [workoutId])
 
     if (loading) {
-        return <LoadingSpinner />
+        return <LoadingSpinner/>
     }
 
     if (error || testResults == null) {
-        return <ErrorCard title="Failed to load peak force test results" error={error || "Could not retrieve data."} />
+        return <ErrorCard title="Failed to load peak force test results" error={error || "Could not retrieve data."}/>
     }
 
     if (compact === true) {
@@ -82,11 +82,11 @@ export function TestResultsCriticalForce({workoutId, compact}: { workoutId: stri
     }, [workoutId])
 
     if (loading) {
-        return <LoadingSpinner />
+        return <LoadingSpinner/>
     }
 
     if (error || testResults == null) {
-        return <ErrorCard title="Failed to load peak force test results" error={error || "Could not retrieve data."} />
+        return <ErrorCard title="Failed to load peak force test results" error={error || "Could not retrieve data."}/>
     }
 
     if (compact === true) {

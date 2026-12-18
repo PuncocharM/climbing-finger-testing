@@ -1,24 +1,21 @@
 /// <reference types="vite/client" />
 
-import {
-    isRouteErrorResponse,
-    Outlet,
-} from "react-router";
-import type { Route } from "./+types/root";
+import {isRouteErrorResponse, Outlet,} from "react-router";
+import type {Route} from "./+types/root";
 import React from "react";
 import RootLayout from "./layouts/RootLayout.tsx";
 
-export function Layout({ children }: { children: React.ReactNode }) {
+export function Layout({children}: { children: React.ReactNode }) {
     return (
-        <RootLayout children={children} />
+        <RootLayout children={children}/>
     );
 }
 
 export default function Root() {
-    return <Outlet />
+    return <Outlet/>
 }
 
-export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+export function ErrorBoundary({error}: Route.ErrorBoundaryProps) {
     let message = "Oops!";
     let details = "An unexpected error occurred.";
     let stack: string | undefined;

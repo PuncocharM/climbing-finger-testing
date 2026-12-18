@@ -123,7 +123,7 @@ export async function sendNewWorkout(workout_id: string, workout_type: WorkoutTy
     }
 }
 
-export function sendWorkoutPhase (event: WorkoutPhaseEvent, workout_id: string | null) {
+export function sendWorkoutPhase(event: WorkoutPhaseEvent, workout_id: string | null) {
     if (workout_id === null) {
         console.error("Workout id is null");
         return;
@@ -140,16 +140,22 @@ export function sendWorkoutPhase (event: WorkoutPhaseEvent, workout_id: string |
             headers: {"Content-Type": "application/json"},
         },
     )
-    .catch(e => console.error("Error syncing workout phase: " + e));
+        .catch(e => console.error("Error syncing workout phase: " + e));
 }
 
-export function getPhaseStyles (phase: WorkoutPhase) {
+export function getPhaseStyles(phase: WorkoutPhase) {
     switch (phase) {
-        case WorkoutPhase.countdown: return { bg: 'bg-warning text-dark', title: 'GET READY' };
-        case WorkoutPhase.pull: return { bg: 'bg-danger text-white animate-pulse', title: 'PULL HARD!' };
-        case WorkoutPhase.rest: return { bg: 'bg-primary text-white', title: 'REST' };
-        case WorkoutPhase.finished: return { bg: 'bg-success text-white', title: 'TEST COMPLETE' };
-        case WorkoutPhase.idle: default: return { bg: 'bg-secondary border-secondary', title: '' };
+        case WorkoutPhase.countdown:
+            return {bg: 'bg-warning text-dark', title: 'GET READY'};
+        case WorkoutPhase.pull:
+            return {bg: 'bg-danger text-white animate-pulse', title: 'PULL HARD!'};
+        case WorkoutPhase.rest:
+            return {bg: 'bg-primary text-white', title: 'REST'};
+        case WorkoutPhase.finished:
+            return {bg: 'bg-success text-white', title: 'TEST COMPLETE'};
+        case WorkoutPhase.idle:
+        default:
+            return {bg: 'bg-secondary border-secondary', title: ''};
     }
 }
 

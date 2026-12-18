@@ -7,10 +7,12 @@ import {config} from "../config.ts";
 import {ButtonHome, ErrorCard, LoadingSpinner, PageContainer} from "../components/utilComponents.tsx";
 import {TestResultsCriticalForce, TestResultsPeakForce} from "../components/TestResults.tsx";
 
-type WorkoutWithDate = WorkoutSchema & {date: Date}
+type WorkoutWithDate = WorkoutSchema & { date: Date }
+
 enum All {
     ALL = "ALL"
 }
+
 type WorkoutTypeOrAll = WorkoutType | All
 
 export default function WorkoutHistory(): React.JSX.Element {
@@ -29,8 +31,10 @@ export default function WorkoutHistory(): React.JSX.Element {
         axios.get<WorkoutSchema[]>(config.apiEndpoint + "/workouts")
             .then(r => {
                 setWorkouts((r.data
-                    .map(w => {return {...w, date: new Date(w.timestamp)}}) as WorkoutWithDate[])
-                    .sort((a,b) => b.date.getTime() - a.date.getTime())
+                    .map(w => {
+                        return {...w, date: new Date(w.timestamp)}
+                    }) as WorkoutWithDate[])
+                    .sort((a, b) => b.date.getTime() - a.date.getTime())
                 );
             })
             .catch((e) => {
@@ -65,7 +69,7 @@ export default function WorkoutHistory(): React.JSX.Element {
         });
     };
 
-        const handleDisplayChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleDisplayChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setDisplayMode(e.currentTarget.value as WorkoutTypeOrAll);
     }
 
@@ -81,8 +85,8 @@ export default function WorkoutHistory(): React.JSX.Element {
     if (loading) {
         return (
             <PageContainer>
-                <ButtonHome />
-                <LoadingSpinner />
+                <ButtonHome/>
+                <LoadingSpinner/>
             </PageContainer>
         );
     }
@@ -91,14 +95,14 @@ export default function WorkoutHistory(): React.JSX.Element {
         return (
             <PageContainer>
                 <ButtonHome/>
-                <ErrorCard title="History Fetch Error" error={error} />
+                <ErrorCard title="History Fetch Error" error={error}/>
             </PageContainer>
         );
     }
 
     return (
         <PageContainer>
-            <ButtonHome />
+            <ButtonHome/>
 
             <div className="container-md py-4" style={{maxWidth: '950px'}}>
 
@@ -153,9 +157,10 @@ export default function WorkoutHistory(): React.JSX.Element {
                                         <td className="ps-4 py-3 fw-semibold font-monospace small text-emerald-400">
                                             {formatDisplayDate(workout.date)}
                                         </td>
-                                         {displayMode == All.ALL && <td className="py-3 text-center font-monospace small">
-                                            {workout.workout_type.replaceAll("_", " ")}
-                                        </td>}
+                                        {displayMode == All.ALL &&
+                                            <td className="py-3 text-center font-monospace small">
+                                                {workout.workout_type.replaceAll("_", " ")}
+                                            </td>}
                                         <td className="py-3 text-center fw-bold font-monospace">
                                             {workout.workout_arm}
                                         </td>
@@ -165,11 +170,15 @@ export default function WorkoutHistory(): React.JSX.Element {
                                         <td className="py-3 text-center fw-bold font-monospace">
                                             {workout.edge_size}{workout.edge_size != null && "mm"}
                                         </td>
-                                         <td className="py-3 text-center font-monospace small">
+                                        <td className="py-3 text-center font-monospace small">
                                             {
-                                                workout.workout_type == WorkoutType.PEAK_FORCE_TEST ? <TestResultsPeakForce workoutId={workout.workout_id} compact={true}/> :
-                                                workout.workout_type == WorkoutType.CRITICAL_FORCE_TEST_REPEATERS ? <TestResultsCriticalForce workoutId={workout.workout_id} compact={true} /> :
-                                                    null
+                                                workout.workout_type == WorkoutType.PEAK_FORCE_TEST ?
+                                                    <TestResultsPeakForce workoutId={workout.workout_id}
+                                                                          compact={true}/> :
+                                                    workout.workout_type == WorkoutType.CRITICAL_FORCE_TEST_REPEATERS ?
+                                                        <TestResultsCriticalForce workoutId={workout.workout_id}
+                                                                                  compact={true}/> :
+                                                        null
                                             }
 
                                         </td>

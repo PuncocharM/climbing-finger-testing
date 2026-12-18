@@ -12,6 +12,7 @@ def open_browser(port: int):
     time.sleep(1)
     webbrowser.open_new(f'http://localhost:{port}')
 
+
 if __name__ == "__main__":
     import uvicorn
 
@@ -25,7 +26,6 @@ if __name__ == "__main__":
             exit(1)
     else:
         port = Config.DEFAULT_PORT
-
 
     threading.Thread(target=open_browser, args=(port,)).start()
     uvicorn.run(app, host="0.0.0.0", port=port)

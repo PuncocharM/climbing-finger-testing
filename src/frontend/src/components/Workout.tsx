@@ -70,7 +70,7 @@ function TargetWeightInput() {
         <div className="mx-auto">
             <div className="input-group">
                 <input type="radio" className="btn-check" name="targetWeightOrMaxPull" id="maxPull" autoComplete="off"
-                       value="maxPull" onChange={handleChange} defaultChecked={!targetWeight} />
+                       value="maxPull" onChange={handleChange} defaultChecked={!targetWeight}/>
                 <label className="btn btn-outline-dark" htmlFor="maxPull" style={{
                     borderTopLeftRadius: "0.375em",
                     borderBottomLeftRadius: "0.375em"
@@ -82,12 +82,12 @@ function TargetWeightInput() {
             </div>
         </div>
         {targetWeight && (
-            <NumberInputRow field_id="targetWeightValue" field_name="Target weight [kg]" defaultValue={10} />
+            <NumberInputRow field_id="targetWeightValue" field_name="Target weight [kg]" defaultValue={10}/>
         )}
     </>
 }
 
-function _Workout({workoutType, resetWorkout} : {
+function _Workout({workoutType, resetWorkout}: {
     workoutType: WorkoutType,
     resetWorkout: () => void,
 }) {
@@ -141,8 +141,6 @@ function _Workout({workoutType, resetWorkout} : {
                 setTargetWeight(null)
             }
         }
-
-
 
 
         currentWorkoutIdRef.current = generateWorkoutId(workoutParams.workoutIdPrefix);
@@ -274,16 +272,23 @@ function _Workout({workoutType, resetWorkout} : {
         <ScaleContainer bgStyle={phaseStyle.bg} style={{transition: 'all 0.3s ease'}}>
             <div className="text-center mb-3">
                 <h1 className="fw-bold text-light">{workoutParams.workoutTitle}</h1>
-                {workoutParams.workoutSubtitle && <h2 className="text-light-emphasis">{workoutParams.workoutSubtitle}</h2>}
+                {workoutParams.workoutSubtitle &&
+                    <h2 className="text-light-emphasis">{workoutParams.workoutSubtitle}</h2>}
             </div>
             {phase != 'idle' && (
                 <div className="text-center mb-3">
                     <h1 className="h4 fw-bold mb-1">{phaseStyle.title}</h1>
                     {phase !== 'finished' && repeaterStructure.numberSets > 1 && (
-                        <div><div className="badge bg-black px-3 py-2 font-monospace fs-6">Set {currentSet} / {repeaterStructure.numberSets}</div></div>
+                        <div>
+                            <div
+                                className="badge bg-black px-3 py-2 font-monospace fs-6">Set {currentSet} / {repeaterStructure.numberSets}</div>
+                        </div>
                     )}
                     {phase !== 'finished' && repeaterStructure.numberReps > 1 && (
-                        <div><div className="badge bg-black px-3 py-2 font-monospace fs-6">Rep {currentRep} / {repeaterStructure.numberReps}</div></div>
+                        <div>
+                            <div
+                                className="badge bg-black px-3 py-2 font-monospace fs-6">Rep {currentRep} / {repeaterStructure.numberReps}</div>
+                        </div>
                     )}
                 </div>
             )}
@@ -320,19 +325,21 @@ function _Workout({workoutType, resetWorkout} : {
                                 <div className="card card-body bg-dark-subtle">
                                     <p>{workoutParams.workoutDescription}</p>
                                     <form onSubmit={startWorkout} className="d-grid gap-2">
-                                        <InputWorkoutArm />
+                                        <InputWorkoutArm/>
 
                                         <div className="row g-3">
                                             <div className="col-6">
                                                 <label htmlFor="gripType" className="form-label">Grip type:</label>
                                             </div>
                                             <div className="col-6">
-                                                <CustomSelect name="gripType" id="gripType" possibleValues={GRIP_TYPES} />
+                                                <CustomSelect name="gripType" id="gripType"
+                                                              possibleValues={GRIP_TYPES}/>
                                             </div>
                                         </div>
 
-                                        <NumberInputRow field_id="edgeSize" field_name="Edge size [mm]"  defaultValue={20}/>
-                                        <hr />
+                                        <NumberInputRow field_id="edgeSize" field_name="Edge size [mm]"
+                                                        defaultValue={20}/>
+                                        <hr/>
                                         {(Object.entries(REPEATER_STRUCTURE_FIELD_NAMES) as Array<[keyof RepeaterStructure, string]>)
                                             .filter(([k, _]) => workoutParams.customizableFields.includes(k))
                                             .map(([k, v]) =>
@@ -340,12 +347,15 @@ function _Workout({workoutType, resetWorkout} : {
                                                                 defaultValue={repeaterStructure[k]}/>
                                             )}
 
-                                        {workoutParams.isAssessment || <><hr /><TargetWeightInput/></>}
+                                        {workoutParams.isAssessment || <>
+                                            <hr/>
+                                            <TargetWeightInput/></>}
 
-                                        <hr />
+                                        <hr/>
                                         <div className="row g-3">
                                             <div>
-                                                <textarea className="form-control" placeholder="Custom notes..." name="customNotes"/>
+                                                <textarea className="form-control" placeholder="Custom notes..."
+                                                          name="customNotes"/>
                                             </div>
                                         </div>
                                         <button type="submit"
@@ -368,7 +378,7 @@ function _Workout({workoutType, resetWorkout} : {
     );
 }
 
-export function Workout({workoutType}:{ workoutType: WorkoutType }) {
+export function Workout({workoutType}: { workoutType: WorkoutType }) {
     const [key, setKey] = useState<number>(0)
 
     const resetWorkout = () => {
@@ -377,7 +387,7 @@ export function Workout({workoutType}:{ workoutType: WorkoutType }) {
 
     return (
         <PageContainer>
-            <ButtonHome />
+            <ButtonHome/>
             <_Workout key={key} resetWorkout={resetWorkout} workoutType={workoutType}/>
         </PageContainer>
     );

@@ -1,17 +1,20 @@
 import React, {useMemo} from "react";
 import {Line} from "react-chartjs-2";
 import {
-    Chart as ChartJS, type ChartData, type ChartOptions, type Plugin,
+    Chart as ChartJS,
+    type ChartData,
+    type ChartOptions,
     Decimation,
     Legend,
     LinearScale,
     LineController,
     LineElement,
+    type Plugin,
     PointElement,
     Tooltip,
 } from "chart.js";
 import zoomPlugin from "chartjs-plugin-zoom";
-import {type WorkoutEventSchema, WorkoutPhaseEvent, type ScaleData} from "./workout-commons.ts";
+import {type ScaleData, type WorkoutEventSchema, WorkoutPhaseEvent} from "./workout-commons.ts";
 
 
 ChartJS.register(

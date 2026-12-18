@@ -14,7 +14,7 @@ from persistence.database import init_db, DuplicateEntryError, WorkoutRepository
     PeakForceResultRepository, CriticalForceResultRepository
 from persistence.models import WorkoutEntity, WorkoutEventEntity, PeakForceTestResult, CriticalForceTestResult
 from schemas import WorkoutSchema, WorkoutEventSchema, Commands, WorkoutEventType, PeakForceTestSchema, \
-    CriticalForceTestSchema, RepeaterStructure, WorkoutUpdateSchema
+    CriticalForceTestSchema, WorkoutUpdateSchema
 
 
 @asynccontextmanager
@@ -31,6 +31,7 @@ async def lifespan(_: FastAPI):
 
     yield {'esp32': esp32, 'connected_clients': connected_clients}
 
+
 app = FastAPI(lifespan=lifespan, title="Finger force sensor server")
 app.frontend('/', directory=Config.STATIC_DIRECTORY, fallback="index.html")
 app.add_middleware(
@@ -40,6 +41,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 async def broadcast_data_stream(esp32: ESP32, connected_clients: set[WebSocket]):
     time.sleep(1)  # wait a bit on server startup
@@ -90,19 +92,23 @@ def fetch_workout_by_id(workout_id: str) -> WorkoutEntity:
 
     return workout_entity
 
+
 @app.post("/api/workouts/new")
 def create_new_workout(new_workout_request: WorkoutSchema):
     try:
-        we = WorkoutEntity(**new_workout_request.model_dump(exclude={"repeater_structure"}), repeater_structure=new_workout_request.repeater_structure)
+        we = WorkoutEntity(**new_workout_request.model_dump(exclude={"repeater_structure"}),
+                           repeater_structure=new_workout_request.repeater_structure)
     except Exception as e:
         log.error(f"Cannot convert workout request to entity: {str(e)}")
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Cannot create a workout {new_workout_request.workout_id}") from e
+        raise HTTPException(status.HTTP_400_BAD_REQUEST,
+                            f"Cannot create a workout {new_workout_request.workout_id}") from e
 
     try:
         WorkoutRepository.save(we)
     except DuplicateEntryError as e:
         log.error(f"Cannot save workout with already existing workout_it {new_workout_request.workout_id}")
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Cannot create a workout with already existing id {new_workout_request.workout_id}")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST,
+                            f"Cannot create a workout with already existing id {new_workout_request.workout_id}")
     except Exception as e:
         log.error(f"Cannot save workout {new_workout_request.workout_id}")
         raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, f"Cannot save the workout")

@@ -33,12 +33,11 @@ app.add_middleware(
 connected_clients = set()
 
 
-
 async def broadcast_data_stream():
     """Continuously pushes data to all connected browser clients at 10Hz."""
     while True:
         payload = {
-            "weight": np.random.random()*10,
+            "weight": np.random.random() * 10,
             "status": "OK"
         }
 
@@ -62,7 +61,6 @@ async def websocket_endpoint(websocket: WebSocket):
     except WebSocketDisconnect:
         connected_clients.remove(websocket)
         log.info(f"Client disconnected. Active connections: {len(connected_clients)}")
-
 
 
 if __name__ == "__main__":

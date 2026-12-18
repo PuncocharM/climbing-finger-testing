@@ -1,14 +1,13 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+from sqlite3 import Connection as SQLite3Connection
 from typing import Any, Iterator, Optional, Sequence, TypeVar, Generic
 
 from sqlalchemy import create_engine, select, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
-
-from sqlite3 import Connection as SQLite3Connection
 
 from persistence.models import WorkoutEntity, Base, WorkoutEventEntity, PeakForceTestResult, CriticalForceTestResult
 
@@ -62,6 +61,8 @@ def _set_sqlite_pragma(dbapi_connection, connection_record):
 
 E = TypeVar('E')
 PK = TypeVar('PK')
+
+
 class Repository(Generic[E, PK]):
     t: type[object]
 
@@ -112,7 +113,6 @@ class Repository(Generic[E, PK]):
                     raise ValueError(f"{cls.t.__name__} has no attribute '{name}'")
                 setattr(entry, name, value)
             return entry
-
 
 
 class WorkoutRepository(Repository[WorkoutEntity, str]):

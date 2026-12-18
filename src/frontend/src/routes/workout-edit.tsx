@@ -10,7 +10,7 @@ import {
     LoadingSpinner,
     PageContainer
 } from "../components/utilComponents.tsx";
-import {type WorkoutSchema, WorkoutArm} from "../components/workout-commons.ts";
+import {WorkoutArm, type WorkoutSchema} from "../components/workout-commons.ts";
 import {config} from "../config.ts";
 
 

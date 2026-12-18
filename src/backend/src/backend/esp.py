@@ -101,7 +101,7 @@ def serial_reader_worker(esp32: ESP32):
                 elif line.startswith("ERROR:"):
                     log.error(f"Scale error: {line}")
                 else:
-                    log.error(f"Unrecognized message: {line}" )
+                    log.error(f"Unrecognized message: {line}")
 
         except serial.SerialException as e:
             log.error(f"ESP32 connection error: {e}")

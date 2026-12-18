@@ -48,8 +48,9 @@ def aggregate_sets(workout_events: Sequence[WorkoutEventEntity], df_data: pd.Dat
 
 def integrate_w_prime(pull_data: pd.Series, critical_force: float):
     x = pull_data.index.diff()[1:].total_seconds()
-    y = (pull_data-critical_force)[1:]
+    y = (pull_data - critical_force)[1:]
     return np.dot(x, y)
+
 
 def analyze_cf_repeaters(workout: WorkoutEntity, workout_events: Sequence[WorkoutEventEntity], df_data: pd.DataFrame):
     set_medians = aggregate_sets(workout_events, df_data, f=lambda x: np.median(x), trim_interval=1)
@@ -65,11 +66,13 @@ def analyze_cf_repeaters(workout: WorkoutEntity, workout_events: Sequence[Workou
     if w_prime_elements is None:
         return
     w_prime = sum(w_prime_elements)
-    cftr = CriticalForceTestResult(workout_id=workout.workout_id, set_averages=set_medians, critical_force=critical_force, w_prime=w_prime)
+    cftr = CriticalForceTestResult(workout_id=workout.workout_id, set_averages=set_medians,
+                                   critical_force=critical_force, w_prime=w_prime)
     CriticalForceResultRepository.save(cftr)
 
 
-def analyze_peak_force_test(workout: WorkoutEntity, workout_events: Sequence[WorkoutEventEntity], df_data: pd.DataFrame):
+def analyze_peak_force_test(workout: WorkoutEntity, workout_events: Sequence[WorkoutEventEntity],
+                            df_data: pd.DataFrame):
     set_peaks = aggregate_sets(workout_events, df_data, f=lambda x: np.max(x))
     if set_peaks is None:
         return
@@ -80,7 +83,7 @@ def analyze_peak_force_test(workout: WorkoutEntity, workout_events: Sequence[Wor
 
 
 def process_workout_analytics(workout_id: str):
-    time.sleep(1.5) # Allow final logging buffers to flush to disk
+    time.sleep(1.5)  # Allow final logging buffers to flush to disk
     df_data = load_data()
 
     workout = WorkoutRepository.get_by_id(workout_id)
