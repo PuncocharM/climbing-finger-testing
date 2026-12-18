@@ -1,5 +1,5 @@
+import argparse
 import logging
-import sys
 import threading
 import time
 import webbrowser
@@ -18,14 +18,14 @@ if __name__ == "__main__":
 
     logging.basicConfig(level=logging.INFO)
 
-    if len(sys.argv) > 1:
-        try:
-            port = int(sys.argv[1])
-        except ValueError:
-            print('Error: port has to be an integer')
-            exit(1)
-    else:
-        port = Config.DEFAULT_PORT
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", default=Config.DEFAULT_PORT)
+    ap.add_argument("--no-browser", action='store_true')
+    args = vars(ap.parse_args())
 
-    threading.Thread(target=open_browser, args=(port,)).start()
+    port = args['port']
+
+    if not args['no_browser']:
+        threading.Thread(target=open_browser, args=(port,)).start()
+
     uvicorn.run(app, host="0.0.0.0", port=port)
