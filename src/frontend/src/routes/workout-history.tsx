@@ -2,7 +2,7 @@ import React, {useEffect, useMemo, useState} from 'react';
 import {useNavigate} from 'react-router';
 import "../../styles/common.scss"
 import axios from "axios";
-import {type WorkoutSchema, WorkoutType} from "../components/workout-commons.ts";
+import {deleteWorkout, type WorkoutSchema, WorkoutType} from "../components/workout-commons.ts";
 import {config} from "../config.ts";
 import {ButtonHome, ErrorCard, LoadingSpinner, PageContainer} from "../components/utilComponents.tsx";
 import {TestResultsCriticalForce, TestResultsPeakForce} from "../components/TestResults.tsx";
@@ -49,17 +49,8 @@ export default function WorkoutHistory(): React.JSX.Element {
 
     const handleWorkoutDeletion = async (e: React.MouseEvent, workoutId: string) => {
         e.stopPropagation();
-
-        const confirmed = window.confirm(`Are you sure you want to permanently delete workout record ${workoutId}? This operation cannot be undone.`);
-        if (!confirmed) return;
-
-        axios.delete(`${config.apiEndpoint}/workouts/${workoutId}`)
-            .then(() => {
-                fetchPastWorkouts()
-            })
-            .catch(r => {
-                alert(`Deletion failure: ${r.message || "Could not complete operation."}`);
-            })
+        deleteWorkout(workoutId)
+            .then(() => {fetchPastWorkouts()})
     };
 
     const formatDisplayDate = (date: Date): string => {
@@ -191,7 +182,7 @@ export default function WorkoutHistory(): React.JSX.Element {
                                                     View
                                                 </button>
                                                 <button
-                                                    onClick={() => navigate(`/workout-edit/${workout.workout_id}`)}
+                                                    onClick={() => navigate(`/workout-edit/${workout.workout_id}?origin=history`)}
                                                     className="btn btn-sm btn-outline-warning rounded-pill px-3"
                                                 >
                                                     Edit

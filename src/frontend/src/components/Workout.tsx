@@ -1,5 +1,4 @@
 import React, {useRef, useState} from "react";
-import {useNavigate} from "react-router";
 import {
     generateWorkoutId,
     getPhaseStyles,
@@ -18,6 +17,7 @@ import {resetMaxWeight, Scale} from "./Scale.tsx";
 import "../../styles/common.scss"
 import {ButtonHome, CustomSelect, NumberInputRow, PageContainer, ScaleContainer} from "./utilComponents.tsx";
 import {capFirst} from "../utils.ts";
+import {WorkoutEditForm} from "./WorkoutEditForm.tsx";
 
 
 function InputWorkoutArm() {
@@ -87,12 +87,10 @@ function TargetWeightInput() {
     </>
 }
 
-function _Workout({workoutType, resetWorkout}: {
+function _Workout({workoutType}: {
     workoutType: WorkoutType,
     resetWorkout: () => void,
 }) {
-    const navigate = useNavigate();
-
     const [phase, setPhase] = useState<WorkoutPhase>(WorkoutPhase.new);
     const [currentRep, setCurrentRep] = useState<number>(1);
     const [currentSet, setCurrentSet] = useState<number>(1);
@@ -262,7 +260,7 @@ function _Workout({workoutType, resetWorkout}: {
             timerRef.current = null;
         }
 
-        resetWorkout();
+        setPhase(WorkoutPhase.finished);
     };
 
 
@@ -315,23 +313,11 @@ function _Workout({workoutType, resetWorkout}: {
     )
 
     const finishedWorkoutForm = (
-        <div className="card bg-dark border-secondary p-4 w-100"
-             style={{maxWidth: '450px', borderRadius: '1rem'}}>
-            <div className="row g-2 mb-2">
-                <button
-                    onClick={() => navigate(`/workout-results/${currentWorkoutIdRef.current}`)}
-                    className="btn btn-primary fw-bold px-4 py-2 w-100 shadow-sm border-0"
-                >
-                    View Test Results
-                </button>
-                <button
-                    onClick={resetWorkout}
-                    className="btn btn-light fw-bold px-4 py-2 w-100 shadow-sm border-0"
-                >
-                    Restart the {testOrWorkout}
-                </button>
-            </div>
-        </div>
+        <WorkoutEditForm workoutId={currentWorkoutIdRef.current!}
+                         navigateCancel={null}
+                         navigateSave={`/workout-results/${currentWorkoutIdRef.current}`}
+                         navigateDelete={'/'}
+        />
     )
 
     return (

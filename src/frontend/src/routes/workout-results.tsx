@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {useNavigate, useParams} from 'react-router';
 import "../../styles/common.scss"
 import axios from "axios";
@@ -12,6 +12,7 @@ import {
     PageContainer
 } from "../components/utilComponents.tsx";
 import {
+    deleteWorkout,
     type ScaleData,
     type WorkoutEventSchema,
     type WorkoutSchema,
@@ -62,6 +63,12 @@ export default function WorkoutResults() {
     }, [workoutId]);
 
 
+    const handleDeleteClick = async (e: React.MouseEvent) => {
+        e.stopPropagation();
+        deleteWorkout(workoutId!)
+            .then(() => navigate('/history'))
+    };
+
     if (loading) {
         return (
             <PageContainer>
@@ -97,9 +104,16 @@ export default function WorkoutResults() {
                             <button
                                 type="button"
                                 className="btn btn-sm btn-outline-warning rounded-pill px-3"
-                                onClick={() => navigate(`/workout-edit/${workout.workout_id}`)}
+                                onClick={() => navigate(`/workout-edit/${workout.workout_id}?origin=results`)}
                             >
                                 Edit
+                            </button>
+                            <button
+                                type="button"
+                                className="btn btn-sm btn-outline-danger rounded-pill px-3"
+                                onClick={handleDeleteClick}
+                            >
+                                Delete
                             </button>
                         </div>
                         <div className="font-monospace small">ID: {workout.workout_id}</div>

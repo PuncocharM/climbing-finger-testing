@@ -171,3 +171,18 @@ export interface ScaleData {
 }
 
 export const GRIP_TYPES = ["Half crimp", "Three finger drag"];
+
+
+export function deleteWorkout(workoutId: string) {
+    const confirmed = window.confirm(`Are you sure you want to permanently delete workout 
+        record ${workoutId}? This operation cannot be undone.`);
+
+    if (!confirmed) {
+        return new Promise(_ => {throw new Error("User declined the deletion")});
+    }
+
+    return axios.delete(`${config.apiEndpoint}/workouts/${workoutId}`)
+        .catch(r => {
+            alert(`Deletion failure: ${r.message || "Could not complete operation."}`);
+        })
+}

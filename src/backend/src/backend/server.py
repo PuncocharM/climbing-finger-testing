@@ -158,10 +158,8 @@ async def log_workout_event(workout_id: str, workout_event: WorkoutEventSchema, 
         log.error(f"Cannot save workout event: {str(e)}")
         raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "Cannot save the workout event")
 
-    if workout_event.event_type == WorkoutEventType.WORKOUT_END:
+    if workout_event.event_type in (WorkoutEventType.WORKOUT_END, WorkoutEventType.WORKOUT_ABORT):
         background_tasks.add_task(process_workout_analytics, workout_id)
-    elif workout_event.event_type == WorkoutEventType.WORKOUT_ABORT:
-        WorkoutRepository.delete(workout_id)
 
     log.info(f"[{workout_event.timestamp}] Recorded frontend event: {workout_event.event_type}")
     return {"status": "success"}
