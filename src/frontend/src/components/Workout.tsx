@@ -93,7 +93,7 @@ function _Workout({workoutType, resetWorkout}: {
 }) {
     const navigate = useNavigate();
 
-    const [phase, setPhase] = useState<WorkoutPhase>(WorkoutPhase.idle);
+    const [phase, setPhase] = useState<WorkoutPhase>(WorkoutPhase.new);
     const [currentRep, setCurrentRep] = useState<number>(1);
     const [currentSet, setCurrentSet] = useState<number>(1);
     const [timeLeft, setTimeLeft] = useState<number>(0);
@@ -268,6 +268,72 @@ function _Workout({workoutType, resetWorkout}: {
 
     const phaseStyle = getPhaseStyles(phase);
 
+
+    const newWorkoutForm = (
+        <div className="card card-body bg-dark-subtle">
+            <p>{workoutParams.workoutDescription}</p>
+            <form onSubmit={startWorkout} className="d-grid gap-2">
+                <InputWorkoutArm/>
+
+                <div className="row g-3">
+                    <div className="col-6">
+                        <label htmlFor="gripType" className="form-label">Grip type:</label>
+                    </div>
+                    <div className="col-6">
+                        <CustomSelect name="gripType" id="gripType"
+                                      possibleValues={GRIP_TYPES}/>
+                    </div>
+                </div>
+
+                <NumberInputRow field_id="edgeSize" field_name="Edge size [mm]"
+                                defaultValue={20}/>
+                <hr/>
+                {(Object.entries(REPEATER_STRUCTURE_FIELD_NAMES) as Array<[keyof RepeaterStructure, string]>)
+                    .filter(([k, _]) => workoutParams.customizableFields.includes(k))
+                    .map(([k, v]) =>
+                        <NumberInputRow key={k} field_id={k} field_name={v}
+                                        defaultValue={repeaterStructure[k]}/>
+                    )}
+
+                {workoutParams.isAssessment || <>
+                    <hr/>
+                    <TargetWeightInput/></>}
+
+                <hr/>
+                <div className="row g-3">
+                    <div>
+                                                <textarea className="form-control" placeholder="Custom notes..."
+                                                          name="customNotes"/>
+                    </div>
+                </div>
+                <button type="submit"
+                        className="btn btn-primary btn-lg py-3 fw-bold rounded-3 shadow-sm">
+                    Start {capFirst(testOrWorkout)}
+                </button>
+            </form>
+        </div>
+    )
+
+    const finishedWorkoutForm = (
+        <div className="card bg-dark border-secondary p-4 w-100"
+             style={{maxWidth: '450px', borderRadius: '1rem'}}>
+            <div className="row g-2 mb-2">
+                <button
+                    onClick={() => navigate(`/workout-results/${currentWorkoutIdRef.current}`)}
+                    className="btn btn-primary fw-bold px-4 py-2 w-100 shadow-sm border-0"
+                >
+                    View Test Results
+                </button>
+                <button
+                    onClick={resetWorkout}
+                    className="btn btn-light fw-bold px-4 py-2 w-100 shadow-sm border-0"
+                >
+                    Restart the {testOrWorkout}
+                </button>
+            </div>
+        </div>
+    )
+
     return (
         <ScaleContainer bgStyle={phaseStyle.bg} style={{transition: 'all 0.3s ease'}}>
             <div className="text-center mb-3">
@@ -275,104 +341,39 @@ function _Workout({workoutType, resetWorkout}: {
                 {workoutParams.workoutSubtitle &&
                     <h2 className="text-light-emphasis">{workoutParams.workoutSubtitle}</h2>}
             </div>
-            {phase != 'idle' && (
+            {phase !== 'new' && (
                 <div className="text-center mb-3">
                     <h1 className="h4 fw-bold mb-1">{phaseStyle.title}</h1>
                     {phase !== 'finished' && repeaterStructure.numberSets > 1 && (
                         <div>
-                            <div
-                                className="badge bg-black px-3 py-2 font-monospace fs-6">Set {currentSet} / {repeaterStructure.numberSets}</div>
+                            <div className="badge bg-black px-3 py-2 font-monospace fs-6">
+                                Set {currentSet} / {repeaterStructure.numberSets}
+                            </div>
                         </div>
                     )}
                     {phase !== 'finished' && repeaterStructure.numberReps > 1 && (
                         <div>
-                            <div
-                                className="badge bg-black px-3 py-2 font-monospace fs-6">Rep {currentRep} / {repeaterStructure.numberReps}</div>
+                            <div className="badge bg-black px-3 py-2 font-monospace fs-6">
+                                Rep {currentRep} / {repeaterStructure.numberReps}
+                            </div>
                         </div>
                     )}
                 </div>
             )}
 
-            {phase !== 'idle' && phase !== 'finished' && (
+            {phase !== 'new' && phase !== 'finished' && (
                 <div className="text-center my-4">
                     <div className="display-1 font-monospace fw-bold">{timeLeft}s</div>
                 </div>
             )}
 
-            {phase === 'finished' ? (
-                <div className="card bg-dark border-secondary p-4 w-100"
-                     style={{maxWidth: '450px', borderRadius: '1rem'}}>
-                    <div className="row g-2 mb-2">
-                        <button
-                            onClick={() => navigate(`/workout-results/${currentWorkoutIdRef.current}`)}
-                            className="btn btn-primary fw-bold px-4 py-2 w-100 shadow-sm border-0"
-                        >
-                            View Test Results
-                        </button>
-                        <button
-                            onClick={resetWorkout}
-                            className="btn btn-light fw-bold px-4 py-2 w-100 shadow-sm border-0"
-                        >
-                            Restart the {testOrWorkout}
-                        </button>
-                    </div>
-                </div>
-            ) : (<>
-                    <Scale displayMaxWeight={workoutType == WorkoutType.PEAK_FORCE_TEST} targetWeight={targetWeight}/>
-                    <div className="d-grid gap-2">
-                        {phase === 'idle' ? (
-                            <>
-                                <div className="card card-body bg-dark-subtle">
-                                    <p>{workoutParams.workoutDescription}</p>
-                                    <form onSubmit={startWorkout} className="d-grid gap-2">
-                                        <InputWorkoutArm/>
-
-                                        <div className="row g-3">
-                                            <div className="col-6">
-                                                <label htmlFor="gripType" className="form-label">Grip type:</label>
-                                            </div>
-                                            <div className="col-6">
-                                                <CustomSelect name="gripType" id="gripType"
-                                                              possibleValues={GRIP_TYPES}/>
-                                            </div>
-                                        </div>
-
-                                        <NumberInputRow field_id="edgeSize" field_name="Edge size [mm]"
-                                                        defaultValue={20}/>
-                                        <hr/>
-                                        {(Object.entries(REPEATER_STRUCTURE_FIELD_NAMES) as Array<[keyof RepeaterStructure, string]>)
-                                            .filter(([k, _]) => workoutParams.customizableFields.includes(k))
-                                            .map(([k, v]) =>
-                                                <NumberInputRow key={k} field_id={k} field_name={v}
-                                                                defaultValue={repeaterStructure[k]}/>
-                                            )}
-
-                                        {workoutParams.isAssessment || <>
-                                            <hr/>
-                                            <TargetWeightInput/></>}
-
-                                        <hr/>
-                                        <div className="row g-3">
-                                            <div>
-                                                <textarea className="form-control" placeholder="Custom notes..."
-                                                          name="customNotes"/>
-                                            </div>
-                                        </div>
-                                        <button type="submit"
-                                                className="btn btn-primary btn-lg py-3 fw-bold rounded-3 shadow-sm">
-                                            Start {capFirst(testOrWorkout)}
-                                        </button>
-                                    </form>
-                                </div>
-                            </>
-                        ) : (
-                            <button onClick={abortWorkout}
-                                    className="btn btn-outline-light btn-lg py-3 fw-bold rounded-3">
-                                Abort {capFirst(testOrWorkout)}
-                            </button>
-                        )}
-                    </div>
-                </>
+            {phase === 'finished' && finishedWorkoutForm}
+            {phase !== 'finished' && <Scale displayMaxWeight={workoutType == WorkoutType.PEAK_FORCE_TEST} targetWeight={targetWeight}/>}
+            {phase === 'new' && newWorkoutForm}
+            {phase !== 'new' && phase !== 'finished' && (
+                <button onClick={abortWorkout} className="btn btn-outline-light btn-lg py-3 fw-bold rounded-3">
+                    Abort {capFirst(testOrWorkout)}
+                </button>
             )}
         </ScaleContainer>
     );

@@ -2,7 +2,7 @@ import axios from "axios";
 import {config} from "../config.ts";
 
 export enum WorkoutPhase {
-    idle = "idle",
+    new = "new",
     countdown = "countdown",
     pull = "pull",
     rest = "rest",
@@ -153,7 +153,7 @@ export function getPhaseStyles(phase: WorkoutPhase) {
             return {bg: 'bg-primary text-white', title: 'REST'};
         case WorkoutPhase.finished:
             return {bg: 'bg-success text-white', title: 'TEST COMPLETE'};
-        case WorkoutPhase.idle:
+        case WorkoutPhase.new:
         default:
             return {bg: 'bg-secondary border-secondary', title: ''};
     }
