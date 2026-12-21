@@ -69,6 +69,16 @@ export default function WorkoutResults() {
             .then(() => navigate('/history'))
     };
 
+    const handleRecalculateClick = async (e: React.MouseEvent) => {
+        e.stopPropagation();
+
+        axios.post(`${config.apiEndpoint}/workouts/${workoutId}/recalculate`, {})
+        .catch(r => {
+            alert(`Error in recalculation: ${r.message || "Could not complete operation."}`);
+        })
+    };
+
+
     if (loading) {
         return (
             <PageContainer>
@@ -114,6 +124,13 @@ export default function WorkoutResults() {
                                 onClick={handleDeleteClick}
                             >
                                 Delete
+                            </button>
+                            <button
+                                type="button"
+                                className="btn btn-sm btn-outline-primary rounded-pill px-3"
+                                onClick={handleRecalculateClick}
+                            >
+                                Recalculate Results
                             </button>
                         </div>
                         <div className="font-monospace small">ID: {workout.workout_id}</div>

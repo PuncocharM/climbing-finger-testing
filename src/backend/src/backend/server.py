@@ -144,6 +144,11 @@ def delete_workout(workout_id: str):
     return {"status": "deleted", "workout_id": workout_id}
 
 
+@app.post("/api/workouts/{workout_id}/recalculate")
+def recalculate_workout(workout_id: str, background_tasks: BackgroundTasks):
+    background_tasks.add_task(process_workout_analytics, workout_id, sleep_time=0)
+
+
 @app.post("/api/workouts/{workout_id}/workout-events/new")
 async def log_workout_event(workout_id: str, workout_event: WorkoutEventSchema, background_tasks: BackgroundTasks):
     try:

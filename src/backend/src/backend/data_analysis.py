@@ -82,8 +82,8 @@ def analyze_peak_force_test(workout: WorkoutEntity, workout_events: Sequence[Wor
     PeakForceResultRepository.save(pftr)
 
 
-def process_workout_analytics(workout_id: str):
-    time.sleep(1.5)  # Allow final logging buffers to flush to disk
+def process_workout_analytics(workout_id: str, sleep_time=1.5):
+    time.sleep(sleep_time)  # Allow final logging buffers to flush to disk
     df_data = load_data()
 
     workout = WorkoutRepository.get_by_id(workout_id)
